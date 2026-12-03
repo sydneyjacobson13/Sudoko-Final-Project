@@ -1,11 +1,3 @@
-"""
-sudoku.py - Main file for the Sudoku game.
-
-Creates the three screens of the game (game start, game in progress, and
-game over / game won) and ties together the SudokuGenerator, Cell and
-Board classes. Run with:  python3 sudoku.py
-"""
-
 import sys
 import pygame
 from cell import CELL_SIZE, BG_COLOR
