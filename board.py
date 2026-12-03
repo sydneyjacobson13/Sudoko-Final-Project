@@ -1,5 +1,5 @@
 import pygame
-from cell import CELL, CELL_SIZE, LINE_COLOR, SELECTOR_COLOR
+from Cell import CELL, CELL_SIZE, LINE_COLOR, SELECTED_COLOR
 from sudoku_generator import generate_sudoku
 
 REMOVED = {"easy": 30, "medium": 40, "hard": 50}
