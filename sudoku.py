@@ -1,5 +1,5 @@
-import sys
 import pygame
+import sys
 from cell import CELL_SIZE, BG_COLOR
 from board import Board
 
