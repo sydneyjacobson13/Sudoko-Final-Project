@@ -19,18 +19,20 @@ PLAYING = "playing"
 WON = "won"
 LOST = "lost"
 
-
 def draw_button(screen, text, center, font, width=140, height=50):
-    """Draws a rounded button with centered text and returns its Rect
-    so the caller can check for clicks."""
     rect = pygame.Rect(0, 0, width, height)
     rect.center = center
-    color = BUTTON_HOVER_COLOR if rect.collidepoint(pygame.mouse.get_pos()) else BUTTON_COLOR
+
+    # lighten button slightly on hover
+    if rect.collidepoint(pygame.mouse.get_pos()):
+        color = BUTTON_HOVER_COLOR
+    else:
+        color = BUTTON_COLOR
+
     pygame.draw.rect(screen, color, rect, border_radius=8)
     label = font.render(text, True, BUTTON_TEXT_COLOR)
     screen.blit(label, label.get_rect(center=rect.center))
     return rect
-
 
 def draw_text(screen, text, font, center):
     """Draws a line of text centered at the given point."""
