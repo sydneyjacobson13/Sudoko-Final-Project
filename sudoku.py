@@ -34,50 +34,45 @@ def draw_button(screen, text, center, font, width=140, height=50):
     screen.blit(label, label.get_rect(center=rect.center))
     return rect
 
-def draw_text(screen, text, font, center):
-    """Draws a line of text centered at the given point."""
-    label = font.render(text, True, TITLE_COLOR)
-    screen.blit(label, label.get_rect(center=center))
-
-
 def draw_start_screen(screen, title_font, sub_font, button_font):
-    """Game Start screen: title plus Easy / Medium / Hard buttons.
-    Returns a dict mapping each difficulty to its button Rect."""
     screen.fill(BG_COLOR)
-    draw_text(screen, "Welcome to Sudoku", title_font, (WIDTH // 2, HEIGHT // 4))
-    draw_text(screen, "Select Game Mode:", sub_font, (WIDTH // 2, HEIGHT // 2))
+
+    title = title_font.render("Welcome to Sudoku", True, TITLE_COLOR)
+    screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 4)))
+
+    sub = sub_font.render("Select Game Mode:", True, TITLE_COLOR)
+    screen.blit(sub, sub.get_rect(center=(WIDTH // 2, HEIGHT // 2)))
 
     y = HEIGHT * 2 // 3
-    return {
-        "easy": draw_button(screen, "EASY", (WIDTH // 4, y), button_font),
-        "medium": draw_button(screen, "MEDIUM", (WIDTH // 2, y), button_font),
-        "hard": draw_button(screen, "HARD", (WIDTH * 3 // 4, y), button_font),
-    }
+    easy_btn = draw_button(screen, "EASY", (WIDTH // 4, y), button_font)
+    med_btn = draw_button(screen, "MEDIUM", (WIDTH // 2, y), button_font)
+    hard_btn = draw_button(screen, "HARD", (WIDTH * 3 // 4, y), button_font)
+    return {"easy": easy_btn, "medium": med_btn, "hard": hard_btn}
 
 
 def draw_game_screen(screen, board, button_font):
-    """Game-In-Progress screen: the board plus Reset / Restart / Exit.
-    Returns a dict mapping each action to its button Rect."""
     screen.fill(BG_COLOR)
     board.draw()
 
     y = BOARD_SIZE + BUTTON_AREA // 2
-    return {
-        "reset": draw_button(screen, "RESET", (WIDTH // 4, y), button_font),
-        "restart": draw_button(screen, "RESTART", (WIDTH // 2, y), button_font),
-        "exit": draw_button(screen, "EXIT", (WIDTH * 3 // 4, y), button_font),
-    }
+    reset_btn = draw_button(screen, "RESET", (WIDTH // 4, y), button_font)
+    restart_btn = draw_button(screen, "RESTART", (WIDTH // 2, y), button_font)
+    exit_btn = draw_button(screen, "EXIT", (WIDTH * 3 // 4, y), button_font)
+    return {"reset": reset_btn, "restart": restart_btn, "exit": exit_btn}
 
 
 def draw_end_screen(screen, won, title_font, button_font):
-    """Game Won screen (with an Exit button) or Game Over screen
-    (with a Restart button). Returns the button's Rect."""
     screen.fill(BG_COLOR)
-    message = "Game Won!" if won else "Game Over :("
-    draw_text(screen, message, title_font, (WIDTH // 2, HEIGHT // 3))
-    button_text = "EXIT" if won else "RESTART"
-    return draw_button(screen, button_text, (WIDTH // 2, HEIGHT * 2 // 3), button_font)
+    if won:
+        message = "Game Won!"
+        button_text = "EXIT"
+    else:
+        message = "Game Over :("
+        button_text = "RESTART"
 
+    label = title_font.render(message, True, TITLE_COLOR)
+    screen.blit(label, label.get_rect(center=(WIDTH // 2, HEIGHT // 3)))
+    return draw_button(screen, button_text, (WIDTH // 2, HEIGHT * 2 // 3), button_font)
 
 def move_selection(board, key):
     """Moves the selected cell with the arrow keys, staying on the board.
