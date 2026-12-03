@@ -3,6 +3,7 @@ import sys
 from cell import CELL_SIZE, BG_COLOR
 from board import Board
 
+# screen colors and dimensions
 BOARD_SIZE = CELL_SIZE * 9
 BUTTON_AREA = 80
 WIDTH = BOARD_SIZE
