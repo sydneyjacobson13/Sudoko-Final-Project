@@ -134,9 +134,50 @@ def main():
             elif event.type == pygame.KEYDOWN and state == PLAYING:
                 state = handle_game_key(board, event)
                 
+        elif end_button.collidepoint(x, y):
+                    if state == WON:
+                        pygame.quit()
+                        sys.exit()
+                    board = None
+                    state = START
+
+            # keyboard controls during the game
+            elif event.type == pygame.KEYDOWN and state == PLAYING:
+                if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
+                    if board.selected is None:
+                        board.select(0, 0)
+                    else:
+                        row = board.selected.row
+                        col = board.selected.col
+                        if event.key == pygame.K_UP and row > 0:
+                            row -= 1
+                        elif event.key == pygame.K_DOWN and row < 8:
+                            row += 1
+                        elif event.key == pygame.K_LEFT and col > 0:
+                            col -= 1
+                        elif event.key == pygame.K_RIGHT and col < 8:
+                            col += 1
+                        board.select(row, col)
+
+                elif board.selected is not None:
+                    if event.unicode.isdigit() and event.unicode != "0":
+                        board.sketch(int(event.unicode))
+                    elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+                        val = board.selected.sketched_value
+                        if val != 0 and board.selected.editable:
+                            board.place_number(val)
+                            board.selected.set_sketched_value(0)
+                            # check win/loss once the last cell is filled
+                            if board.is_full():
+                                if board.check_board():
+                                    state = WON
+                                else:
+                                    state = LOST
+                    elif event.key == pygame.K_BACKSPACE or event.key == pygame.K_DELETE:
+                        board.clear()
+
         pygame.display.flip()
         clock.tick(30)
-
 
 if __name__ == "__main__":
     main()
