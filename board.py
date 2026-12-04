@@ -11,7 +11,14 @@ class Board:
 		self.screen = screen
 		self.difficulty = difficulty
 		self.board = generate_sudoku(9, REMOVED[difficulty.lower()])
-		self.cells = [[Cell(self.board[r][c], r, c, screen) for c in range(9)] for r in range(9)]
+		self.cells = []
+		for r in range(9):
+			row_cells = []
+			for c in range(9):
+				cell_value = self.board[r][c]
+				new_cell = Cell(cell_value, r, c, screen)
+				row_cells.append(new_cell)
+			self.cells.append(row_cells)
 		self.selected = None
 	
 	def draw(self):
@@ -67,7 +74,13 @@ class Board:
 		return self.find_empty() is None
 	
 	def update_board(self):
-		self.board = [[cell.value for cell in row] for row in self.cells]
+		new_board = []
+		for row in self.cells:
+			row_numbers = []
+			for cell in row:
+				row_numbers.append(cell.value)
+			new_board.append(row_numbers)
+		self.board = new_board
 	
 	def find_empty(self):
 		for r in range(9):
@@ -80,6 +93,28 @@ class Board:
 		self.update_board()
 		digits = set(range(1, 10))
 		rows = self.board
-		cols = zip(*self.board)
-		boxes = [[self.board[r + i][c + j] for i in range(3) for j in range(3)] for r in (0, 6, 3) for c in (0, 6, 3)]
-		return all(set(group) == digits for group in [*rows, *cols, *boxes])
+		cols = []
+		for c in range(9):
+			column = []
+			for r in range(9):
+				column.append(self.board[r][c])
+			cols.append(column)
+		boxes = []
+		for r in (0, 3, 6):
+			for c in (0, 3, 6):
+				box = []
+				for i in range(3):
+					for j in range(3):
+						box.append(self.board[r + i][c + j])
+				boxes.append(box)
+		everything = []
+		for row in rows:
+			everything.append(row)
+		for col in cols:
+			everything.append(col)
+		for box in boxes:
+			everything.append(box)
+		for group in everything:
+			if set(group) != digits:
+				return False
+		return True
