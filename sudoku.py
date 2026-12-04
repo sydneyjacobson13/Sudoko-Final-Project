@@ -74,49 +74,6 @@ def draw_end_screen(screen, won, title_font, button_font):
     screen.blit(label, label.get_rect(center=(WIDTH // 2, HEIGHT // 3)))
     return draw_button(screen, button_text, (WIDTH // 2, HEIGHT * 2 // 3), button_font)
 
-def move_selection(board, key):
-    """Moves the selected cell with the arrow keys, staying on the board.
-    If nothing is selected yet, starts at the top-left cell."""
-    if board.selected is None:
-        board.select(0, 0)
-        return
-    row, col = board.selected.row, board.selected.col
-    if key == pygame.K_UP:
-        row = max(0, row - 1)
-    elif key == pygame.K_DOWN:
-        row = min(8, row + 1)
-    elif key == pygame.K_LEFT:
-        col = max(0, col - 1)
-    elif key == pygame.K_RIGHT:
-        col = min(8, col + 1)
-    board.select(row, col)
-
-
-def handle_game_key(board, event):
-    """Handles a key press during the game.
-    Returns WON or LOST once the board is full, otherwise PLAYING."""
-    if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
-        move_selection(board, event.key)
-        return PLAYING
-
-    if board.selected is None:
-        return PLAYING
-
-    if event.unicode != "" and event.unicode in "123456789":
-        board.sketch(int(event.unicode))
-
-    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-        sketched = board.selected.sketched_value
-        if sketched != 0 and board.selected.editable:
-            board.place_number(sketched)
-            board.selected.set_sketched_value(0)
-            if board.is_full():
-                return WON if board.check_board() else LOST
-
-    elif event.key in (pygame.K_BACKSPACE, pygame.K_DELETE):
-        board.clear()
-
-    return PLAYING
 
 
 def main():
@@ -176,7 +133,7 @@ def main():
 
             elif event.type == pygame.KEYDOWN and state == PLAYING:
                 state = handle_game_key(board, event)
-
+                
         pygame.display.flip()
         clock.tick(30)
 
