@@ -19,7 +19,9 @@ PLAYING = "playing"
 WON = "won"
 LOST = "lost"
 
+
 def draw_button(screen, text, center, font, width=140, height=50):
+    """Draws a button centered at center and returns its Rect for click checks."""
     rect = pygame.Rect(0, 0, width, height)
     rect.center = center
 
@@ -34,7 +36,9 @@ def draw_button(screen, text, center, font, width=140, height=50):
     screen.blit(label, label.get_rect(center=rect.center))
     return rect
 
+
 def draw_start_screen(screen, title_font, sub_font, button_font):
+    """Draws the Game Start screen and returns the difficulty buttons."""
     screen.fill(BG_COLOR)
 
     title = title_font.render("Welcome to Sudoku", True, TITLE_COLOR)
@@ -51,6 +55,7 @@ def draw_start_screen(screen, title_font, sub_font, button_font):
 
 
 def draw_game_screen(screen, board, button_font):
+    """Draws the board with the Reset, Restart and Exit buttons below it."""
     screen.fill(BG_COLOR)
     board.draw()
 
@@ -62,6 +67,7 @@ def draw_game_screen(screen, board, button_font):
 
 
 def draw_end_screen(screen, won, title_font, button_font):
+    """Draws the Game Won screen (Exit button) or Game Over screen (Restart button)."""
     screen.fill(BG_COLOR)
     if won:
         message = "Game Won!"
@@ -75,8 +81,45 @@ def draw_end_screen(screen, won, title_font, button_font):
     return draw_button(screen, button_text, (WIDTH // 2, HEIGHT * 2 // 3), button_font)
 
 
+def handle_key(board, event):
+    """Handles a key press during the game and returns the new game state."""
+    if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
+        if board.selected is None:
+            board.select(0, 0)
+        else:
+            row = board.selected.row
+            col = board.selected.col
+            if event.key == pygame.K_UP and row > 0:
+                row -= 1
+            elif event.key == pygame.K_DOWN and row < 8:
+                row += 1
+            elif event.key == pygame.K_LEFT and col > 0:
+                col -= 1
+            elif event.key == pygame.K_RIGHT and col < 8:
+                col += 1
+            board.select(row, col)
+
+    elif board.selected is not None:
+        if event.unicode != "" and event.unicode in "123456789":
+            board.sketch(int(event.unicode))
+        elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+            val = board.selected.sketched_value
+            if val != 0 and board.selected.editable:
+                board.place_number(val)
+                board.selected.set_sketched_value(0)
+                # check win/loss once the last cell is filled
+                if board.is_full():
+                    if board.check_board():
+                        return WON
+                    return LOST
+        elif event.key == pygame.K_BACKSPACE or event.key == pygame.K_DELETE:
+            board.clear()
+
+    return PLAYING
+
 
 def main():
+    """Runs the game loop and switches between the start, game and end screens."""
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption("Sudoku")
@@ -133,41 +176,11 @@ def main():
 
             # keyboard controls during the game
             elif event.type == pygame.KEYDOWN and state == PLAYING:
-                if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
-                    if board.selected is None:
-                        board.select(0, 0)
-                    else:
-                        row = board.selected.row
-                        col = board.selected.col
-                        if event.key == pygame.K_UP and row > 0:
-                            row -= 1
-                        elif event.key == pygame.K_DOWN and row < 8:
-                            row += 1
-                        elif event.key == pygame.K_LEFT and col > 0:
-                            col -= 1
-                        elif event.key == pygame.K_RIGHT and col < 8:
-                            col += 1
-                        board.select(row, col)
-
-                elif board.selected is not None:
-                    if event.unicode.isdigit() and event.unicode != "0":
-                        board.sketch(int(event.unicode))
-                    elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
-                        val = board.selected.sketched_value
-                        if val != 0 and board.selected.editable:
-                            board.place_number(val)
-                            board.selected.set_sketched_value(0)
-                            # check win/loss once the last cell is filled
-                            if board.is_full():
-                                if board.check_board():
-                                    state = WON
-                                else:
-                                    state = LOST
-                    elif event.key == pygame.K_BACKSPACE or event.key == pygame.K_DELETE:
-                        board.clear()
+                state = handle_key(board, event)
 
         pygame.display.flip()
         clock.tick(30)
+
 
 if __name__ == "__main__":
     main()
