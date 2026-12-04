@@ -131,16 +131,6 @@ def main():
                     board = None
                     state = START
 
-            elif event.type == pygame.KEYDOWN and state == PLAYING:
-                state = handle_game_key(board, event)
-                
-        elif end_button.collidepoint(x, y):
-                    if state == WON:
-                        pygame.quit()
-                        sys.exit()
-                    board = None
-                    state = START
-
             # keyboard controls during the game
             elif event.type == pygame.KEYDOWN and state == PLAYING:
                 if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
